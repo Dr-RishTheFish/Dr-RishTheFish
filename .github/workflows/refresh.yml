@@ -1,0 +1,27 @@
+name: Refresh profile
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 9 * * *'
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install Pillow==13.0.0
+      - run: python render.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          git add assets/scan.svg
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh contribution calendar"
+          git push
